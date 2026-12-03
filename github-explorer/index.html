@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Explorer</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1 class="logo">GitHub Explorer</h1>
+            <nav>
+                <a href="#search-section">Home</a>
+                <a href="#search-section">Search</a>
+                <a href="#about-section">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="search-section" aria-label="Search">
+            <h2>Search GitHub Repositories</h2>
+            <form id="search-form" novalidate>
+                <div class="form-group">
+                    <label for="username">GitHub username</label>
+                    <div class="input-row">
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter GitHub username"
+                            autocomplete="off"
+                            aria-describedby="username-error"
+                        />
+                        <button type="submit">Search</button>
+                    </div>
+                    <span id="username-error" class="validation-msg hidden" role="alert"></span>
+                </div>
+            </form>
+
+            <div class="controls" id="controls" aria-label="Filter and sort">
+                <div class="control-group">
+                    <label for="language-filter">Language</label>
+                    <select id="language-filter">
+                        <option value="all">All</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Java">Java</option>
+                        <option value="Python">Python</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sort-order">Sort by</label>
+                    <select id="sort-order">
+                        <option value="name">Repository name</option>
+                        <option value="stars">Stars</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <div id="loading" class="hidden" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            Loading repositories...
+        </div>
+
+        <div id="error-msg" class="hidden error-box" role="alert"></div>
+
+        <section id="repo-container" class="repository-grid" aria-label="Repositories"></section>
+
+        <section id="about-section" aria-label="About">
+            <h2>About</h2>
+            <p>GitHub Explorer lets you search any GitHub user and browse their public repositories. Filter by language, sort by name or stars — all in one place.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GitHub Explorer. Data provided by the <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST API</a>.</p>
+    </footer>
+
+    <script src="js/scripts.js"></script>
+</body>
+</html>

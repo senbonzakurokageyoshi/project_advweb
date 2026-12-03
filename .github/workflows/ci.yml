@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-api:
+    name: Lint API (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check course-catalog-api/
+
+  lint-web:
+    name: Lint & Build Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: course-catalog/package-lock.json
+      - run: npm ci --legacy-peer-deps
+        working-directory: course-catalog
+      - run: npm run lint
+        working-directory: course-catalog
+      - run: npm run build
+        working-directory: course-catalog
+        env:
+          API_URL: http://localhost:8000
+          FRONTEND_ORIGIN: http://localhost:3000
+          NEXT_PUBLIC_WS_URL: ws://localhost:8000/ws
+
+  integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-secret-key-for-testing-only-32chars
+      POSTGRES_PASSWORD: ci-pass
+      FRONTEND_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000/ws
+      AI_MODE: mock
+      MAX_VIDEO_MB: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start services
+        run: docker compose up --build --wait --timeout 120
+      - name: Check migrations
+        run: docker compose exec -T api alembic check
+      - name: Run check_all.py
+        run: |
+          pip install httpx websockets
+          python check_all.py
+        env:
+          API_URL: http://localhost:8000
+          WEB_URL: http://localhost:3000
+          MAX_VIDEO_MB: 2
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
