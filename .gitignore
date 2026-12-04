@@ -23,6 +23,6 @@ Thumbs.db
 .vscode/settings.json
 
 # Video files (too large for git)
-course-catalog-api/seed/sample.mp4
 *.mp4
 *.webm
+!course-catalog-api/seed/sample.mp4
